@@ -28,19 +28,6 @@
   main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
   .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px}
 
-  /* Colagem manual (reserva) */
-  #painelColar textarea{width:100%;min-height:150px;border-radius:12px;background:var(--card2);border:1px solid rgba(255,255,255,.15);color:var(--texto);padding:12px;font-family:Consolas,monospace;font-size:12px;resize:vertical}
-  #painelColar textarea:focus{outline:none;border-color:var(--azul)}
-  .linhaTopo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
-  .linhaTopo h2{margin:0;font-size:15px}
-  .linhaTopo p{margin:3px 0 0;font-size:12px;color:var(--apagado)}
-  .acoes{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-  .btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);color:var(--texto)}
-  .btn:hover{background:rgba(255,255,255,.12)}
-  .btn.prim{background:var(--azul);color:#101216}
-  .btn.prim:hover{background:#b5d7ff}
-  #feedback{font-size:12px;color:var(--verde)}
-
   /* KPIs */
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
   .kpi{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px 16px}
@@ -115,29 +102,9 @@
   <span id="quando">carregando…</span>
   <button class="hbtn hidden" id="btnLimparFiltro">Limpar Filtro</button>
   <button class="hbtn" id="btnRecarregar">Atualizar</button>
-  <button class="hbtn" id="btnAbrirColar">Colar Dados</button>
 </header>
 
 <main>
-  <!-- Colagem manual: reserva caso o envio pelas Notas não esteja disponível -->
-  <section class="card hidden" id="painelColar">
-    <div class="linhaTopo">
-      <div>
-        <h2>Atualizar Dashboard com Dados Colados</h2>
-        <p>Cole linhas do WMS (MU-TT-..., localização, aging, ETD, SLA, responsável) ou resumos como "PMO-0-01-001: 47 totes". Vale só nesta tela; o normal é enviar pelas Notas.</p>
-      </div>
-      <button class="btn" id="btnFecharColar">Fechar</button>
-    </div>
-    <textarea id="txtColar" spellcheck="false" placeholder="Cole aqui o texto ou a tabela do WMS..."></textarea>
-    <div class="acoes">
-      <span id="feedback"></span>
-      <div style="display:flex;gap:8px">
-        <button class="btn" id="btnLimparColar">Limpar</button>
-        <button class="btn prim" id="btnAtualizarDash">Atualizar Dash</button>
-      </div>
-    </div>
-  </section>
-
   <section class="kpis">
     <div class="kpi"><small>Totes carregados</small><div class="v" id="kTotal">—</div><div class="s" id="kTotalS">&nbsp;</div></div>
     <div class="kpi aviso"><small>Maior acúmulo</small><div class="v" id="kAcum">—</div><div class="s" id="kAcumS">&nbsp;</div></div>
@@ -427,7 +394,6 @@
     return r;
   }
   function atualizarCarimbo(){
-    if(state.origem === 'manual'){ $('quando').textContent = 'dados colados manualmente'; return; }
     $('quando').textContent = state.enviadoEm ? `atualizado às ${hora(state.enviadoEm)} · ${state.enviadoEm.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}` : (state.totes.length ? 'atualizado' : 'nenhum envio ainda');
   }
 
@@ -446,7 +412,6 @@
   }
 
   async function carregar(){
-    if(state.origem === 'manual') return;        // não sobrescreve o que foi colado à mão
     const antes = $('quando').textContent;
     $('quando').textContent = 'atualizando…';
     try{
@@ -460,25 +425,8 @@
     }
   }
 
-  $('btnRecarregar').onclick = () => { if(state.origem === 'manual'){ state.origem=''; state.textoAtual=null; } carregar(); };
+  $('btnRecarregar').onclick = () => carregar();
   setInterval(carregar, ATUALIZAR_A_CADA_MIN * 60 * 1000);
-
-  /* ---------- colagem manual (reserva) ---------- */
-  const painel = $('painelColar');
-  $('btnAbrirColar').onclick = () => { painel.classList.remove('hidden'); $('txtColar').focus(); };
-  $('btnFecharColar').onclick = () => painel.classList.add('hidden');
-  $('btnLimparColar').onclick = () => { $('txtColar').value=''; $('feedback').textContent=''; $('txtColar').focus(); };
-  $('btnAtualizarDash').onclick = () => {
-    const r = parsePastedBatch($('txtColar').value);
-    if(r.totes.length){
-      state.etdFilter = 'todos'; fecharGaveta();
-      aplicar($('txtColar').value, 'manual');
-      $('feedback').textContent = `Dashboard atualizado com ${r.totes.length} totes.`;
-      painel.classList.add('hidden');
-    } else {
-      $('feedback').textContent = 'Não encontrei totes nesse texto.';
-    }
-  };
 
   window.parsePastedBatch = parsePastedBatch;   // útil para testes no console
   carregar();
