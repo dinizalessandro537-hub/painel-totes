@@ -28,6 +28,9 @@
   main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
   .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px}
 
+  .btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);color:var(--texto)}
+  .btn:hover{background:rgba(255,255,255,.12)}
+
   /* KPIs */
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
   .kpi{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px 16px}
@@ -79,7 +82,7 @@
   /* Drill-down */
   #fundoGaveta{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
   #fundoGaveta.aberto{opacity:1;pointer-events:auto}
-  #gaveta{position:fixed;top:0;right:0;height:100%;width:min(640px,100%);background:#1a1d22;border-left:1px solid var(--borda);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:10}
+  #gaveta{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#1a1d22;border-left:1px solid var(--borda);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:10}
   #gaveta.aberto{transform:none}
   #gaveta .topo{padding:16px 18px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:10px}
   #gaveta h3{margin:0;font-family:Consolas,monospace;font-size:16px}
@@ -139,7 +142,7 @@
   </div>
   <div class="corpo">
     <table>
-      <thead><tr><th>Tote</th><th style="text-align:right">Aging</th><th>ETD</th><th>Status</th><th>Responsável</th></tr></thead>
+      <thead><tr><th>Tote</th><th style="text-align:right">Aging</th><th>ETD</th><th>Status</th></tr></thead>
       <tbody id="gLinhas"></tbody>
     </table>
   </div>
@@ -362,9 +365,9 @@
     $('gTitulo').textContent = local;
     $('gSub').textContent = `${fmt(itens.length)} totes` + (state.etdFilter!=='todos' ? ` · ETD ${rotuloEtd(state.etdFilter)}` : '') + ` · ${atr} em atraso · do mais antigo para o mais recente`;
     $('gLinhas').innerHTML = reais.map(t => `
-      <tr><td class="mono">${esc(t.id)}</td><td class="num">${fmtAging(t.aging)}</td><td>${esc(t.etd.rotulo)}</td><td>${tagStatus(t.status)}</td><td>${esc(t.resp)}</td></tr>`).join('')
-      + (soResumo ? `<tr><td colspan="5" style="color:var(--apagado)">+ ${fmt(soResumo)} totes vindos de resumo (sem detalhe)</td></tr>` : '')
-      || '<tr><td colspan="5" class="vazio">Sem totes.</td></tr>';
+      <tr><td class="mono">${esc(t.id)}</td><td class="num">${fmtAging(t.aging)}</td><td>${esc(t.etd.rotulo)}</td><td>${tagStatus(t.status)}</td></tr>`).join('')
+      + (soResumo ? `<tr><td colspan="4" style="color:var(--apagado)">+ ${fmt(soResumo)} totes vindos de resumo (sem detalhe)</td></tr>` : '')
+      || '<tr><td colspan="4" class="vazio">Sem totes.</td></tr>';
     $('gaveta').classList.add('aberto'); $('fundoGaveta').classList.add('aberto');
     $('gaveta').setAttribute('aria-hidden','false');
     document.querySelectorAll('.barra').forEach(b => b.classList.toggle('sel', b.dataset.local === local));
