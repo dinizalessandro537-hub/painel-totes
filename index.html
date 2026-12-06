@@ -106,9 +106,12 @@
   /* mural */
   .mural .rolar{display:flex;flex-direction:column;gap:2px;padding-top:6px}
   .msg{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 4px;animation:sobe .4s ease both}
-  .msg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;position:relative}
+  .msg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;position:relative;background:var(--cf);color:var(--c)}
   .msg .av svg{width:16px;height:16px}
-  .msg .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:4px;background:var(--verde);border:2px solid var(--card)}
+  .msg .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:4px;background:var(--c);border:2px solid var(--card)}
+  .msg .cab b{color:var(--c)!important}
+  .msg .txt{border-left:2px solid var(--c);padding-left:9px}
+  .msg.minha .txt{background:var(--cf);border-radius:0 10px 10px 0;padding:6px 10px}
   .msg .cab{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--fraco)}
   .msg .cab b{color:var(--texto);font-weight:600}
   .msg .txt{font-size:13px;line-height:1.45;color:#d7dbe1;white-space:pre-wrap;word-break:break-word;margin-top:2px}
@@ -215,11 +218,11 @@
   /* ===== Fontes ===== */
   const FONTE = { usuario:'dinizalessandro537-hub', repo:'painel-totes', branch:'main', arquivo:'dados.txt', limpeza:'mural-limpo.txt' };
   const MURAL = { topico:'brsc02-mural-wc6fa8rsovqa', horas:12, max:280 };
-  const VERIFICAR_A_CADA_SEG = 20;
+  const SINAL = 'brsc02-sinal-fj5l8jf3f9jv';   // as Notas avisam aqui quando enviam/apagam → o painel busca na hora
   const CRITICO_MIN = 120;   // SLA restante ≤ 2h = crítico
 
   const $ = id => document.getElementById(id);
-  const state = { totes:[], etdFilter:'todos', selectedLocal:'', enviadoEm:null, apagadoEm:null, textoAtual:null, repetidos:0 };
+  const state = { totes:[], etdFilter:'todos', selectedLocal:'', enviadoEm:null, apagadoEm:null, textoAtual:null, carimbo:0, repetidos:0 };
 
   { const d = new Date(); $('hoje').textContent = `${String(d.getDate()).padStart(2,'0')} ${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')} ${d.getFullYear()}`; }
 
@@ -482,18 +485,17 @@
   document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharGaveta(); });
   $('btnLimparFiltro').onclick = () => { state.etdFilter = 'todos'; fecharGaveta(); renderDashboard(); };
 
-  /* ---------- leitura de arquivos do GitHub (ETag: 304 não gasta o limite) ---------- */
-  const etags = {}; let limiteAte = 0;
-  const SEM_MUDANCA = Symbol('sem mudança');
-  async function baixarArquivo(arquivo){
+  /* ---------- leitura de arquivos do GitHub ----------
+     rapido = true  → API do GitHub: sempre a versão atual (usada ao abrir e quando as Notas avisam)
+     rapido = false → raw: sem limite de consultas, mas pode vir alguns minutos atrasado (só reserva) */
+  let limiteAte = 0;
+  async function baixarArquivo(arquivo, rapido){
     const { usuario, repo, branch } = FONTE;
-    if(Date.now() > limiteAte){
+    if(rapido && Date.now() > limiteAte){
       try{
-        const h = { Accept:'application/vnd.github.raw' };
-        if(etags[arquivo]) h['If-None-Match'] = etags[arquivo];
-        const r = await fetch(`https://api.github.com/repos/${usuario}/${repo}/contents/${arquivo}?ref=${branch}`, { headers:h, cache:'no-store' });
-        if(r.status === 304) return SEM_MUDANCA;
-        if(r.ok){ etags[arquivo] = r.headers.get('ETag'); return await r.text(); }
+        const r = await fetch(`https://api.github.com/repos/${usuario}/${repo}/contents/${arquivo}?ref=${branch}&t=${Date.now()}`,
+          { headers:{ Accept:'application/vnd.github.raw' }, cache:'no-store' });
+        if(r.ok) return await r.text();
         if(r.status === 404) return null;
         if(r.status === 403 || r.status === 429){
           const reset = +r.headers.get('X-RateLimit-Reset');
@@ -506,37 +508,59 @@
     if(!r2.ok) throw new Error('HTTP ' + r2.status);
     return await r2.text();
   }
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  function carimboDe(txt){
+    const m = String(txt).match(/##(?:ENVIADO|APAGADO)_EM=(\S+)/);
+    const d = m ? Date.parse(m[1]) : NaN;
+    return isNaN(d) ? 0 : d;
+  }
 
-  /* ---------- dados dos totes (ao vivo) ---------- */
+  /* ---------- dados dos totes ---------- */
   function aplicar(texto){
     const r = parsePastedBatch(texto);
     state.totes = r.totes; state.enviadoEm = r.enviadoEm; state.apagadoEm = r.apagadoEm; state.repetidos = r.repetidos;
     fecharGaveta();
     renderDashboard();
-    atualizarCarimbo(true);
   }
-  function atualizarCarimbo(novo){
-    const chip = $('quando');
-    chip.classList.remove('offline');
-    let t;
-    if(!state.totes.length) t = state.apagadoEm ? 'ao vivo · aguardando novo lote' : 'ao vivo · nenhum envio ainda';
-    else t = state.enviadoEm ? `ao vivo · atualizado às ${hora(state.enviadoEm)}` : 'ao vivo';
-    $('quandoTxt').textContent = t;
-    if(novo){ chip.classList.remove('novo'); void chip.offsetWidth; chip.classList.add('novo'); }
-  }
-  let carregando = false;
-  async function carregar(){
-    if(carregando) return; carregando = true;
+  let carregando = false, repetirRapido = false;
+  async function carregar(rapido){
+    if(carregando){ if(rapido) repetirRapido = true; return false; }
+    carregando = true;
     try{
-      const txt = await baixarArquivo(FONTE.arquivo);
-      if(txt === SEM_MUDANCA || txt === state.textoAtual){ atualizarCarimbo(false); return; }
-      if(txt === null){ state.totes = []; state.textoAtual = null; renderDashboard(); atualizarCarimbo(false); return; }
-      state.textoAtual = txt;
+      const txt = await baixarArquivo(FONTE.arquivo, rapido);
+      if(txt === null){
+        if(state.textoAtual !== null || !state.totes.length){ state.textoAtual = null; state.totes = []; renderDashboard(); }
+        return false;
+      }
+      if(txt === state.textoAtual) return false;
+      const c = carimboDe(txt);
+      if(c && c < state.carimbo) return false;        // cópia antiga vinda do cache: ignora
+      state.textoAtual = txt; state.carimbo = c;
       aplicar(txt);
-    }catch(e){
-      $('quando').classList.add('offline');
-      $('quandoTxt').textContent = state.totes.length ? 'sem conexão agora · mostrando o último lote' : 'não consegui carregar os dados';
-    }finally{ carregando = false; }
+      return true;
+    }catch(e){ return false; }
+    finally{
+      carregando = false;
+      if(repetirRapido){ repetirRapido = false; carregar(true); }
+    }
+  }
+
+  /* ---------- aviso instantâneo das Notas (ntfy.sh) ---------- */
+  async function aoSinal(tipo){
+    if(tipo === 'mural'){
+      for(const ms of [700, 2500, 6000]){ await espera(ms); if(await verificarLimpeza(true)) return; }
+    }else{
+      for(const ms of [600, 2000, 5000]){ await espera(ms); if(await carregar(true)) return; }
+    }
+  }
+  function conectarSinal(){
+    let caiu = false;
+    try{
+      const es = new EventSource(`https://ntfy.sh/${SINAL}/sse`);
+      es.onmessage = ev => { try{ const m = JSON.parse(ev.data); if(m.event === 'message') aoSinal(String(m.message || '').trim()); }catch(e){} };
+      es.onerror = () => { caiu = true; };
+      es.onopen = () => { if(caiu){ caiu = false; carregar(true); verificarLimpeza(true); } };   // voltou a conexão: confere se perdeu algo
+    }catch(e){}
   }
 
   /* ---------- mural da equipe (ntfy.sh, sem login) ---------- */
@@ -544,8 +568,14 @@
   let limpoDesde = 0;               // segundos (epoch): mensagens antes disso ficam ocultas (apagadas pelas Notas)
   let muralPrimeiro = true, ultimoEnvio = 0;
   const icone = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  const cores = ['#3b82f6','#a855f7','#22c55e','#f59e0b','#ec4899','#14b8a6','#ef4444','#6366f1'];
-  function corDe(id){ let h=0; for(const c of id) h=(h*31+c.charCodeAt(0))>>>0; return cores[h%cores.length]; }
+  // cada navegador ganha um código próprio (fica salvo nele) e uma cor tirada desse código
+  const MEU_ID = (() => {
+    const novo = () => 'u' + Math.random().toString(36).slice(2,10);
+    try{ let v = localStorage.getItem('brsc02_mural_id'); if(!/^u[a-z0-9]{4,12}$/.test(v||'')){ v = novo(); localStorage.setItem('brsc02_mural_id', v); } return v; }
+    catch(e){ return novo(); }
+  })();
+  function matizDe(chave){ let h = 0; for(const c of chave) h = (h*31 + c.charCodeAt(0)) >>> 0; return h % 360; }
+  const cor = (chave, a) => `hsl(${matizDe(chave)} 78% 62%${a != null ? ' / ' + a : ''})`;
   function haQuanto(seg){
     const s = Math.max(0, Date.now()/1000 - seg);
     if(s < 60) return 'agora';
@@ -560,17 +590,18 @@
     if(!lista.length){ box.innerHTML = '<div class="vazio">Nenhuma mensagem ainda.<br>Seja o primeiro a escrever.</div>'; return; }
     const jaTinha = new Set([...box.querySelectorAll('.msg')].map(e => e.dataset.id));
     box.innerHTML = lista.map(m => {
-      const cor = corDe(m.id);
-      return `<div class="msg" data-id="${esc(m.id)}" style="${jaTinha.has(m.id)?'animation:none':''}">
-        <span class="av" style="background:${cor}22;color:${cor}">${icone}</span>
-        <div><div class="cab"><b>Equipe</b><span title="${new Date(m.time*1000).toLocaleString('pt-BR')}">${haQuanto(m.time)}</span></div>
+      const eu = m.autor === MEU_ID;
+      return `<div class="msg ${eu?'minha':''}" data-id="${esc(m.id)}" style="--c:${cor(m.autor)};--cf:${cor(m.autor,.16)};${jaTinha.has(m.id)?'animation:none':''}">
+        <span class="av">${icone}</span>
+        <div><div class="cab"><b>${eu ? 'Você' : 'Colega'}</b><span title="${new Date(m.time*1000).toLocaleString('pt-BR')}">${haQuanto(m.time)}</span></div>
         <div class="txt">${esc(m.message)}</div></div></div>`;
     }).join('');
     if(noFim || muralPrimeiro){ box.scrollTop = box.scrollHeight; muralPrimeiro = false; }
   }
   function receber(m){
     if(!m || m.event !== 'message' || !m.message || msgs.has(m.id)) return false;
-    msgs.set(m.id, { id:m.id, time:m.time, message:String(m.message).slice(0, MURAL.max) });
+    const tag = (m.tags || []).find(t => /^u[a-z0-9]{4,12}$/.test(t));
+    msgs.set(m.id, { id:m.id, time:m.time, autor: tag || m.id, message:String(m.message).slice(0, MURAL.max) });
     return true;
   }
   // tempo real (SSE); se a rede bloquear, cai para consulta a cada 20s
@@ -597,14 +628,15 @@
   }
   function iniciarPoll(){ if(pollTimer) return; pollMural(); pollTimer = setInterval(() => { if(!document.hidden) pollMural(); }, 20000); }
 
-  async function verificarLimpeza(){
+  async function verificarLimpeza(rapido){
     try{
-      const t = await baixarArquivo(FONTE.limpeza);
-      if(t === SEM_MUDANCA || t === null) return;
+      const t = await baixarArquivo(FONTE.limpeza, rapido);
+      if(t === null) return false;
       const m = t.match(/##MURAL_LIMPO_EM=(\S+)/);
       const d = m ? Date.parse(m[1]) : NaN;
-      if(!isNaN(d) && d/1000 !== limpoDesde){ limpoDesde = d/1000; renderMural(); }
+      if(!isNaN(d) && d/1000 > limpoDesde){ limpoDesde = d/1000; renderMural(); return true; }
     }catch(e){}
+    return false;
   }
 
   const msgTxt = $('msgTxt'), msgEnviar = $('msgEnviar');
@@ -619,7 +651,7 @@
     if(Date.now() - ultimoEnvio < 4000){ infoMural('Espere alguns segundos…', true); return; }
     msgEnviar.disabled = true;
     try{
-      const r = await fetch(`https://ntfy.sh/${MURAL.topico}`, { method:'POST', body:texto });
+      const r = await fetch(`https://ntfy.sh/${MURAL.topico}?tags=${MEU_ID}`, { method:'POST', body:texto });
       if(!r.ok) throw new Error();
       const m = await r.json();
       ultimoEnvio = Date.now();
@@ -631,18 +663,19 @@
   }
 
   /* ---------- ciclo ---------- */
-  $('btnRecarregar').onclick = () => { carregar(); verificarLimpeza(); if(pollTimer) pollMural(); };
-  setInterval(() => { if(!document.hidden) carregar(); }, VERIFICAR_A_CADA_SEG * 1000);
-  setInterval(() => { if(!document.hidden) verificarLimpeza(); }, 60 * 1000);
-  setInterval(() => { if(msgs.size) renderMural(); }, 60 * 1000);   // atualiza "há X min" e tira as vencidas
-  document.addEventListener('visibilitychange', () => { if(!document.hidden){ carregar(); verificarLimpeza(); } });
+  $('btnRecarregar').onclick = () => { carregar(true); verificarLimpeza(true); if(pollTimer) pollMural(); };
+  setInterval(() => { if(!document.hidden) carregar(false); }, 60 * 1000);          // reserva, caso o aviso não chegue
+  setInterval(() => { if(!document.hidden) verificarLimpeza(false); }, 2 * 60 * 1000);
+  setInterval(() => { if(msgs.size) renderMural(); }, 60 * 1000);                 // atualiza "há X min" e tira as vencidas
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) carregar(false); });
 
   document.querySelectorAll('.kpi, .linha > .card').forEach((el,i) => { el.classList.add('entra'); el.style.animationDelay = (i*70) + 'ms'; });
 
   window.parsePastedBatch = parsePastedBatch;
-  carregar();
-  verificarLimpeza();
+  carregar(true);
+  verificarLimpeza(true);
   conectarMural();
+  conectarSinal();
 })();
 </script>
 </body>
