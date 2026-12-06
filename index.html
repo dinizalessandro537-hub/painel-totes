@@ -4,64 +4,484 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel de totes</title>
+<title>Dashboard WMS BRSC02 - Rastreamento de Unidades</title>
 <style>
-  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#EDEDED;color:#333}
-  header{background:#FFE600;padding:12px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-  header h1{font-size:18px;margin:0;flex:1}
-  #quando{font-size:13px;color:#555}
-  button{border:1px solid rgba(0,0,0,.25);background:transparent;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
-  main{max-width:1100px;margin:20px auto;padding:0 16px}
-  .card{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.12);padding:16px;margin-bottom:16px}
-  .kpi{font-size:32px;font-weight:600}
-  pre{font-size:12px;overflow:auto;max-height:60vh;margin:0;background:#fafafa;padding:12px;border-radius:6px}
+  :root{
+    --amarelo:#FFE600; --fundo:#16181c; --card:#1e2127; --card2:#0e1013; --borda:rgba(255,255,255,.09);
+    --texto:#e8eaed; --apagado:#9aa1ab; --fraco:#6b727c;
+    --azul:#9ecbff; --azul2:#5b9bf0; --vermelho:#ff6b6b; --laranja:#ffb547; --verde:#4cd18a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}
+  button{font:inherit;cursor:pointer}
+
+  /* Cabeçalho amarelo */
+  header{background:var(--amarelo);color:#2d3277;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .marca{display:flex;flex-direction:column;flex:1;min-width:220px}
+  .marca b{font-size:17px;color:#1d1d1d}
+  .marca span{font-size:12px;color:#4a4a4a}
+  #quando{font-size:12px;color:#333;background:rgba(0,0,0,.06);padding:5px 10px;border-radius:999px}
+  .hbtn{border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;background:rgba(0,0,0,.08);color:#1d1d1d}
+  .hbtn:hover{background:rgba(0,0,0,.14)}
+  .hidden{display:none!important}
+
+  main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px}
+
+  /* Colagem manual (reserva) */
+  #painelColar textarea{width:100%;min-height:150px;border-radius:12px;background:var(--card2);border:1px solid rgba(255,255,255,.15);color:var(--texto);padding:12px;font-family:Consolas,monospace;font-size:12px;resize:vertical}
+  #painelColar textarea:focus{outline:none;border-color:var(--azul)}
+  .linhaTopo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .linhaTopo h2{margin:0;font-size:15px}
+  .linhaTopo p{margin:3px 0 0;font-size:12px;color:var(--apagado)}
+  .acoes{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);color:var(--texto)}
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .btn.prim{background:var(--azul);color:#101216}
+  .btn.prim:hover{background:#b5d7ff}
+  #feedback{font-size:12px;color:var(--verde)}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px 16px}
+  .kpi small{color:var(--apagado);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:30px;font-weight:700;margin-top:4px;line-height:1.1}
+  .kpi .s{font-size:12px;color:var(--apagado);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi.alerta .v{color:var(--vermelho)}
+  .kpi.aviso .v{color:var(--laranja)}
+
+  /* Filtros ETD */
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .filtros>span{font-size:12px;color:var(--apagado);margin-right:4px}
+  .chip{border:1px solid var(--borda);background:rgba(255,255,255,.04);color:var(--texto);border-radius:999px;padding:6px 12px;font-size:12px}
+  .chip:hover{background:rgba(255,255,255,.09)}
+  .chip.ativo{background:var(--azul);color:#101216;border-color:var(--azul);font-weight:600}
+  .chip i{font-style:normal;opacity:.7;margin-left:4px}
+  .chip.atrasado{border-color:rgba(255,107,107,.5)}
+
+  /* Gráfico */
+  .grid2{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:16px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .titulo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px}
+  .titulo h3{margin:0;font-size:15px}
+  .titulo span{font-size:12px;color:var(--apagado)}
+  .legenda{display:flex;gap:14px;font-size:11px;color:var(--apagado);margin-bottom:10px;flex-wrap:wrap}
+  .legenda b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .barra{display:grid;grid-template-columns:190px 1fr 46px;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;cursor:pointer}
+  .barra:hover{background:rgba(255,255,255,.05)}
+  .barra.sel{background:rgba(158,203,255,.12)}
+  .barra .nome{font-family:Consolas,monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra .trilho{height:20px;background:rgba(255,255,255,.04);border-radius:6px;overflow:hidden}
+  .barra .encher{height:100%;width:0;display:flex;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .barra .encher div{height:100%}
+  .seg-atr{background:var(--vermelho)} .seg-crit{background:var(--laranja)} .seg-ok{background:var(--azul2)}
+  .barra .qtd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .vazio{color:var(--fraco);font-size:13px;padding:30px 0;text-align:center}
+
+  /* Lista aging */
+  .lista{display:flex;flex-direction:column;gap:6px}
+  .item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03)}
+  .item .id{font-family:Consolas,monospace;font-size:12px}
+  .item .ag{font-weight:700;text-align:right}
+  .item .det{font-size:11px;color:var(--apagado);grid-column:1/3}
+  .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:6px}
+  .tag.atr{background:rgba(255,107,107,.18);color:var(--vermelho)}
+  .tag.crit{background:rgba(255,181,71,.18);color:var(--laranja)}
+  .tag.ok{background:rgba(76,209,138,.15);color:var(--verde)}
+
+  /* Drill-down */
+  #fundoGaveta{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+  #fundoGaveta.aberto{opacity:1;pointer-events:auto}
+  #gaveta{position:fixed;top:0;right:0;height:100%;width:min(640px,100%);background:#1a1d22;border-left:1px solid var(--borda);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:10}
+  #gaveta.aberto{transform:none}
+  #gaveta .topo{padding:16px 18px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:10px}
+  #gaveta h3{margin:0;font-family:Consolas,monospace;font-size:16px}
+  #gaveta .topo p{margin:4px 0 0;font-size:12px;color:var(--apagado)}
+  #gaveta .corpo{overflow:auto;padding:8px 10px 20px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--apagado);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--borda);position:sticky;top:0;background:#1a1d22}
+  td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top}
+  td.mono{font-family:Consolas,monospace}
+  td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
+
 <header>
-  <h1>Painel de totes</h1>
+  <div class="marca">
+    <b>Rastreamento de Unidades · Totes</b>
+    <span>BRSC02 · Cad Floripa</span>
+  </div>
   <span id="quando">carregando…</span>
-  <button id="btn">Atualizar</button>
+  <button class="hbtn hidden" id="btnLimparFiltro">Limpar Filtro</button>
+  <button class="hbtn" id="btnRecarregar">Atualizar</button>
+  <button class="hbtn" id="btnAbrirColar">Colar Dados</button>
 </header>
+
 <main>
-  <div class="card"><div class="kpi" id="linhas">—</div><div>linhas recebidas no último envio</div></div>
-  <div class="card"><b>Prévia dos dados</b> <small>(versão provisória — o painel completo entra aqui)</small><pre id="previa"></pre></div>
+  <!-- Colagem manual: reserva caso o envio pelas Notas não esteja disponível -->
+  <section class="card hidden" id="painelColar">
+    <div class="linhaTopo">
+      <div>
+        <h2>Atualizar Dashboard com Dados Colados</h2>
+        <p>Cole linhas do WMS (MU-TT-..., localização, aging, ETD, SLA, responsável) ou resumos como "PMO-0-01-001: 47 totes". Vale só nesta tela; o normal é enviar pelas Notas.</p>
+      </div>
+      <button class="btn" id="btnFecharColar">Fechar</button>
+    </div>
+    <textarea id="txtColar" spellcheck="false" placeholder="Cole aqui o texto ou a tabela do WMS..."></textarea>
+    <div class="acoes">
+      <span id="feedback"></span>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="btnLimparColar">Limpar</button>
+        <button class="btn prim" id="btnAtualizarDash">Atualizar Dash</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><small>Totes carregados</small><div class="v" id="kTotal">—</div><div class="s" id="kTotalS">&nbsp;</div></div>
+    <div class="kpi aviso"><small>Maior acúmulo</small><div class="v" id="kAcum">—</div><div class="s" id="kAcumS">&nbsp;</div></div>
+    <div class="kpi"><small>Maior aging</small><div class="v" id="kAging">—</div><div class="s" id="kAgingS">&nbsp;</div></div>
+    <div class="kpi alerta"><small>Em atraso / críticos</small><div class="v" id="kAtr">—</div><div class="s" id="kAtrS">&nbsp;</div></div>
+  </section>
+
+  <section class="card filtros" id="filtros"><span>ETD</span></section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="titulo"><h3>Totes por localização</h3><span id="graficoInfo">clique numa barra para ver os totes</span></div>
+      <div class="legenda">
+        <span><b class="seg-atr"></b>Em atraso</span>
+        <span><b class="seg-crit"></b>Crítico (SLA ≤ 2h)</span>
+        <span><b class="seg-ok"></b>No prazo</span>
+      </div>
+      <div id="grafico"><div class="vazio">Aguardando dados…</div></div>
+    </div>
+    <div class="card">
+      <div class="titulo"><h3>Maior aging</h3><span>top 10</span></div>
+      <div class="lista" id="topAging"><div class="vazio">—</div></div>
+    </div>
+  </section>
 </main>
+
+<div id="fundoGaveta"></div>
+<aside id="gaveta" aria-hidden="true">
+  <div class="topo">
+    <div><h3 id="gTitulo">—</h3><p id="gSub"></p></div>
+    <button class="btn" id="btnFecharGaveta">Fechar</button>
+  </div>
+  <div class="corpo">
+    <table>
+      <thead><tr><th>Tote</th><th style="text-align:right">Aging</th><th>ETD</th><th>Status</th><th>Responsável</th></tr></thead>
+      <tbody id="gLinhas"></tbody>
+    </table>
+  </div>
+</aside>
+
 <script>
 (function(){
-  const USUARIO='dinizalessandro537-hub', REPO='painel-totes', BRANCH='main', ARQUIVO='dados.txt';
-  const $=id=>document.getElementById(id);
+  /* ===== Fonte dos dados (enviados pela página Notas) ===== */
+  const FONTE = { usuario:'dinizalessandro537-hub', repo:'painel-totes', branch:'main', arquivo:'dados.txt' };
+  const ATUALIZAR_A_CADA_MIN = 3;
+  const CRITICO_MIN = 120;   // SLA restante ≤ 2h = crítico
+
+  const $ = id => document.getElementById(id);
+  const state = { totes:[], etdFilter:'todos', selectedLocal:'', origem:'', enviadoEm:null, textoAtual:null, repetidos:0 };
+
+  /* ---------- leitura do texto do WMS ---------- */
+  const RE_ETD = /(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})/;
+  const RE_RESUMO = /^([A-Z]{2,4}-[\w-]+)\s*[:=–-]\s*(\d+)\s*totes?\b/i;
+  const RE_ID = /^M[UT]-[A-Z0-9-]+$/i;
+
+  function lerAging(s){
+    if(!s) return null;
+    let h = 0, achou = false;
+    const mh = s.match(/(\d+(?:[.,]\d+)?)\s*h/i); if(mh){ h += parseFloat(mh[1].replace(',','.')); achou = true; }
+    const mm = s.match(/(\d+)\s*min/i);          if(mm){ h += parseInt(mm[1],10)/60; achou = true; }
+    if(!achou){ const n = s.match(/^\s*(\d+(?:[.,]\d+)?)\s*$/); if(n){ h = parseFloat(n[1].replace(',','.')); achou = true; } }
+    return achou ? h : null;
+  }
+  function lerStatus(s){
+    s = s || '';
+    const d = s.match(/(\d+)\s*dia/i), hr = s.match(/(\d+)\s*hora/i), mi = s.match(/(\d+)\s*min\w*\s*de\s*atraso/i);
+    if(/atraso/i.test(s)){
+      const atrasoMin = (d?+d[1]*1440:0) + (hr?+hr[1]*60:0) + (mi?+mi[1]:0);
+      return { tipo:'atr', atrasoMin, slaMin:null, texto:s.trim() };
+    }
+    const sla = s.match(/(\d{1,3}):(\d{2})/);
+    if(/sla/i.test(s) && sla){
+      const slaMin = (+sla[1])*60 + (+sla[2]);
+      return { tipo: slaMin <= CRITICO_MIN ? 'crit' : 'ok', atrasoMin:0, slaMin, texto:s.trim() };
+    }
+    return { tipo:'ok', atrasoMin:0, slaMin:null, texto:s.trim() };
+  }
+  function lerEtd(s){
+    const m = (s||'').match(RE_ETD);
+    if(!m) return { chave:'sem-etd', rotulo:'Sem ETD', data:null };
+    const data = new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]);
+    return { chave:`${m[3]}${m[2]}${m[1]}${m[4].padStart(2,'0')}${m[5]}`, rotulo:`${m[1]}/${m[2]} ${m[4].padStart(2,'0')}:${m[5]}`, data };
+  }
+
+  function parsePastedBatch(texto){
+    const porId = new Map();     // remove repetidos (páginas que se sobrepõem): fica a última ocorrência
+    const resumos = [];
+    let enviadoEm = null;
+    const linhas = String(texto||'').replace(/\r\n?/g,'\n').split('\n');
+    for(const bruta of linhas){
+      const linha = bruta.trim();
+      if(!linha) continue;
+      if(linha.startsWith('##ENVIADO_EM=')){ const d = new Date(linha.slice(13)); if(!isNaN(d)) enviadoEm = d; continue; }
+
+      let partes = linha.includes('|') ? linha.split('|') : linha.includes('\t') ? linha.split('\t') : linha.split(/\s{2,}|;/);
+      partes = partes.map(p => p.trim()).filter(p => p !== '');
+
+      if(partes.length >= 2 && RE_ID.test(partes[0])){
+        const id = partes[0].toUpperCase();
+        const local = (partes[1]||'').toUpperCase();
+        const resto = partes.slice(2);
+        const iEtd = resto.findIndex(p => RE_ETD.test(p));
+        const iStatus = resto.findIndex(p => /atraso|sla/i.test(p));
+        const iAging = resto.findIndex((p,i) => i !== iEtd && i !== iStatus && lerAging(p) !== null);
+        const usados = new Set([iEtd,iStatus,iAging]);
+        const resp = resto.filter((p,i) => !usados.has(i)).join(' ').trim();
+        porId.delete(id);
+        porId.set(id, {
+          id, local,
+          aging: iAging >= 0 ? lerAging(resto[iAging]) : null,
+          etd: lerEtd(iEtd >= 0 ? resto[iEtd] : ''),
+          status: lerStatus(iStatus >= 0 ? resto[iStatus] : ''),
+          resp
+        });
+        continue;
+      }
+      const r = linha.match(RE_RESUMO);
+      if(r){ resumos.push({ local:r[1].toUpperCase(), qtd:+r[2] }); }
+    }
+    const totes = [...porId.values()];
+    // resumos ("PMO-0-01-001: 47 totes") viram totes sem detalhe, só para contar no gráfico
+    for(const r of resumos){
+      for(let i=0;i<r.qtd;i++) totes.push({ id:'', local:r.local, aging:null, etd:lerEtd(''), status:lerStatus(''), resp:'', resumo:true });
+    }
+    return { totes, enviadoEm, repetidos: contarLinhasId(linhas) - porId.size };
+  }
+  function contarLinhasId(linhas){
+    let n = 0;
+    for(const l of linhas){ const p = l.trim().split(/[|\t;]|\s{2,}/)[0]; if(p && RE_ID.test(p.trim())) n++; }
+    return n;
+  }
+
+  /* ---------- utilidades ---------- */
+  const fmt = n => n.toLocaleString('pt-BR');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtAging = h => h == null ? '—' : (h >= 1 ? (Number.isInteger(h) ? h : h.toFixed(1).replace('.',',')) + ' hs' : Math.round(h*60) + ' min');
+  const hora = d => d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  function tagStatus(st){
+    if(st.tipo === 'atr')  return `<span class="tag atr">${esc(st.texto || 'atraso')}</span>`;
+    if(st.tipo === 'crit') return `<span class="tag crit">${esc(st.texto)}</span>`;
+    return st.texto ? `<span class="tag ok">${esc(st.texto)}</span>` : '';
+  }
+  const ordemUrgencia = (a,b) =>
+    ((b.aging ?? -1) - (a.aging ?? -1)) ||
+    (b.status.atrasoMin - a.status.atrasoMin) ||
+    ((a.etd.data?.getTime() ?? Infinity) - (b.etd.data?.getTime() ?? Infinity));
+
+  function filtrados(){
+    return state.etdFilter === 'todos' ? state.totes : state.totes.filter(t => t.etd.chave === state.etdFilter);
+  }
+
+  /* ---------- desenho ---------- */
+  function renderDashboard(){
+    const lista = filtrados();
+    const reais = lista.filter(t => !t.resumo);
+
+    // KPIs
+    $('kTotal').textContent = fmt(lista.length);
+    $('kTotalS').textContent = state.etdFilter === 'todos' ? `${fmt(contarLocais(lista))} localizações` + (state.repetidos > 0 ? ` · ${fmt(state.repetidos)} repetidos ignorados` : '') : `ETD ${rotuloEtd(state.etdFilter)}`;
+
+    const grupos = agrupar(lista);
+    if(grupos.length){ $('kAcum').textContent = fmt(grupos[0].total); $('kAcumS').textContent = grupos[0].local; }
+    else { $('kAcum').textContent = '—'; $('kAcumS').innerHTML = '&nbsp;'; }
+
+    const maisVelho = reais.filter(t => t.aging != null).sort(ordemUrgencia)[0];
+    if(maisVelho){ $('kAging').textContent = fmtAging(maisVelho.aging); $('kAgingS').textContent = `${maisVelho.id} · ${maisVelho.local}`; }
+    else { $('kAging').textContent = '—'; $('kAgingS').innerHTML = '&nbsp;'; }
+
+    const atr = reais.filter(t => t.status.tipo === 'atr').length;
+    const crit = reais.filter(t => t.status.tipo === 'crit').length;
+    $('kAtr').textContent = fmt(atr + crit);
+    $('kAtrS').textContent = `${fmt(atr)} em atraso · ${fmt(crit)} críticos (SLA ≤ 2h)`;
+
+    renderFiltros();
+    renderGrafico(grupos);
+    renderTopAging(reais);
+    $('btnLimparFiltro').classList.toggle('hidden', state.etdFilter === 'todos' && !state.selectedLocal);
+    if(state.selectedLocal) abrirGaveta(state.selectedLocal, false);
+  }
+
+  function contarLocais(l){ return new Set(l.map(t => t.local)).size; }
+  function rotuloEtd(chave){ const t = state.totes.find(x => x.etd.chave === chave); return t ? t.etd.rotulo : chave; }
+
+  function agrupar(lista){
+    const m = new Map();
+    for(const t of lista){
+      let g = m.get(t.local);
+      if(!g){ g = { local:t.local, total:0, atr:0, crit:0 }; m.set(t.local, g); }
+      g.total++; if(t.status.tipo === 'atr') g.atr++; else if(t.status.tipo === 'crit') g.crit++;
+    }
+    return [...m.values()].sort((a,b) => b.total - a.total || b.atr - a.atr || a.local.localeCompare(b.local));
+  }
+
+  function renderFiltros(){
+    const box = $('filtros');
+    const m = new Map();
+    for(const t of state.totes){
+      let e = m.get(t.etd.chave);
+      if(!e){ e = { chave:t.etd.chave, rotulo:t.etd.rotulo, data:t.etd.data, n:0, atr:0 }; m.set(t.etd.chave, e); }
+      e.n++; if(t.status.tipo === 'atr') e.atr++;
+    }
+    const etds = [...m.values()].sort((a,b) => (a.data?.getTime() ?? Infinity) - (b.data?.getTime() ?? Infinity));
+    if(state.etdFilter !== 'todos' && !m.has(state.etdFilter)) state.etdFilter = 'todos';
+    let html = '<span>ETD</span>';
+    html += `<button class="chip ${state.etdFilter==='todos'?'ativo':''}" data-etd="todos">Todos<i>${fmt(state.totes.length)}</i></button>`;
+    for(const e of etds){
+      html += `<button class="chip ${e.atr?'atrasado':''} ${state.etdFilter===e.chave?'ativo':''}" data-etd="${esc(e.chave)}" title="${e.atr} em atraso">${esc(e.rotulo)}<i>${fmt(e.n)}</i></button>`;
+    }
+    box.innerHTML = html;
+  }
+  $('filtros').addEventListener('click', e => {
+    const b = e.target.closest('[data-etd]'); if(!b) return;
+    state.etdFilter = b.dataset.etd; renderDashboard();
+  });
+
+  function renderGrafico(grupos){
+    const box = $('grafico');
+    if(!grupos.length){ box.innerHTML = '<div class="vazio">Nenhum tote neste filtro.</div>'; return; }
+    const max = grupos[0].total;
+    box.innerHTML = grupos.map(g => {
+      const pct = g.total / max * 100;
+      const ok = g.total - g.atr - g.crit;
+      return `<div class="barra ${state.selectedLocal===g.local?'sel':''}" data-local="${esc(g.local)}" title="${esc(g.local)}: ${g.total} totes (${g.atr} atraso, ${g.crit} críticos)">
+        <span class="nome">${esc(g.local)}</span>
+        <div class="trilho"><div class="encher" data-w="${pct}">
+          ${g.atr?`<div class="seg-atr" style="flex:${g.atr}"></div>`:''}${g.crit?`<div class="seg-crit" style="flex:${g.crit}"></div>`:''}${ok?`<div class="seg-ok" style="flex:${ok}"></div>`:''}
+        </div></div>
+        <span class="qtd">${fmt(g.total)}</span></div>`;
+    }).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      box.querySelectorAll('.encher').forEach(el => { el.style.width = el.dataset.w + '%'; });
+    }));
+  }
+  $('grafico').addEventListener('click', e => {
+    const b = e.target.closest('[data-local]'); if(!b) return;
+    abrirGaveta(b.dataset.local, true);
+  });
+
+  function renderTopAging(reais){
+    const top = reais.filter(t => t.aging != null).sort(ordemUrgencia).slice(0,10);
+    $('topAging').innerHTML = top.length ? top.map(t => `
+      <div class="item">
+        <span class="id">${esc(t.id)}</span><span class="ag">${fmtAging(t.aging)}</span>
+        <span class="det">${esc(t.local)} · ETD ${esc(t.etd.rotulo)} ${tagStatus(t.status)}</span>
+      </div>`).join('') : '<div class="vazio">—</div>';
+  }
+
+  /* ---------- drill-down ---------- */
+  function abrirGaveta(local, animar){
+    state.selectedLocal = local;
+    const itens = filtrados().filter(t => t.local === local);
+    const reais = itens.filter(t => !t.resumo).sort(ordemUrgencia);
+    const soResumo = itens.length - reais.length;
+    const atr = reais.filter(t => t.status.tipo === 'atr').length;
+    $('gTitulo').textContent = local;
+    $('gSub').textContent = `${fmt(itens.length)} totes` + (state.etdFilter!=='todos' ? ` · ETD ${rotuloEtd(state.etdFilter)}` : '') + ` · ${atr} em atraso · do mais antigo para o mais recente`;
+    $('gLinhas').innerHTML = reais.map(t => `
+      <tr><td class="mono">${esc(t.id)}</td><td class="num">${fmtAging(t.aging)}</td><td>${esc(t.etd.rotulo)}</td><td>${tagStatus(t.status)}</td><td>${esc(t.resp)}</td></tr>`).join('')
+      + (soResumo ? `<tr><td colspan="5" style="color:var(--apagado)">+ ${fmt(soResumo)} totes vindos de resumo (sem detalhe)</td></tr>` : '')
+      || '<tr><td colspan="5" class="vazio">Sem totes.</td></tr>';
+    $('gaveta').classList.add('aberto'); $('fundoGaveta').classList.add('aberto');
+    $('gaveta').setAttribute('aria-hidden','false');
+    document.querySelectorAll('.barra').forEach(b => b.classList.toggle('sel', b.dataset.local === local));
+    $('btnLimparFiltro').classList.remove('hidden');
+  }
+  function fecharGaveta(){
+    state.selectedLocal = '';
+    $('gaveta').classList.remove('aberto'); $('fundoGaveta').classList.remove('aberto');
+    $('gaveta').setAttribute('aria-hidden','true');
+    document.querySelectorAll('.barra.sel').forEach(b => b.classList.remove('sel'));
+    $('btnLimparFiltro').classList.toggle('hidden', state.etdFilter === 'todos');
+  }
+  $('btnFecharGaveta').onclick = fecharGaveta;
+  $('fundoGaveta').onclick = fecharGaveta;
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharGaveta(); });
+  $('btnLimparFiltro').onclick = () => { state.etdFilter = 'todos'; fecharGaveta(); renderDashboard(); };
+
+  /* ---------- carregar dados enviados pelas Notas ---------- */
+  function aplicar(texto, origem){
+    const r = parsePastedBatch(texto);
+    state.totes = r.totes;
+    state.enviadoEm = r.enviadoEm;
+    state.repetidos = r.repetidos;
+    state.origem = origem;
+    renderDashboard();
+    atualizarCarimbo();
+    return r;
+  }
+  function atualizarCarimbo(){
+    if(state.origem === 'manual'){ $('quando').textContent = 'dados colados manualmente'; return; }
+    $('quando').textContent = state.enviadoEm ? `atualizado às ${hora(state.enviadoEm)} · ${state.enviadoEm.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}` : (state.totes.length ? 'atualizado' : 'nenhum envio ainda');
+  }
 
   async function baixar(){
-    try{ // API: sem cache
-      const r=await fetch(`https://api.github.com/repos/${USUARIO}/${REPO}/contents/${ARQUIVO}?ref=${BRANCH}&t=${Date.now()}`,
-        {headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});
+    const { usuario, repo, branch, arquivo } = FONTE;
+    try{
+      const r = await fetch(`https://api.github.com/repos/${usuario}/${repo}/contents/${arquivo}?ref=${branch}&t=${Date.now()}`,
+        { headers:{ Accept:'application/vnd.github.raw' }, cache:'no-store' });
       if(r.ok) return await r.text();
-      if(r.status===404) return null;
+      if(r.status === 404) return null;
     }catch(e){}
-    const r2=await fetch(`https://raw.githubusercontent.com/${USUARIO}/${REPO}/${BRANCH}/${ARQUIVO}?t=${Date.now()}`,{cache:'no-store'});
-    if(r2.status===404) return null;
-    if(!r2.ok) throw new Error('HTTP '+r2.status);
+    const r2 = await fetch(`https://raw.githubusercontent.com/${usuario}/${repo}/${branch}/${arquivo}?t=${Date.now()}`, { cache:'no-store' });
+    if(r2.status === 404) return null;
+    if(!r2.ok) throw new Error('HTTP ' + r2.status);
     return await r2.text();
   }
 
   async function carregar(){
-    $('quando').textContent='atualizando…';
+    if(state.origem === 'manual') return;        // não sobrescreve o que foi colado à mão
+    const antes = $('quando').textContent;
+    $('quando').textContent = 'atualizando…';
     try{
-      const txt=await baixar();
-      if(txt===null){$('quando').textContent='nenhum envio ainda';$('linhas').textContent='0';return}
-      let linhas=txt.replace(/\r\n?/g,'\n').split('\n');
-      let enviado=null;
-      if(linhas[0].startsWith('##ENVIADO_EM=')){enviado=new Date(linhas.shift().slice(13))}
-      linhas=linhas.filter(l=>l.trim());
-      $('linhas').textContent=linhas.length.toLocaleString('pt-BR');
-      $('previa').textContent=linhas.slice(0,50).join('\n')+(linhas.length>50?'\n…':'');
-      $('quando').textContent=enviado?'atualizado às '+enviado.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'atualizado';
-    }catch(e){$('quando').textContent='erro ao carregar ('+e.message+')'}
+      const txt = await baixar();
+      if(txt === null){ state.totes = []; renderDashboard(); $('quando').textContent = 'nenhum envio ainda'; return; }
+      if(txt === state.textoAtual){ atualizarCarimbo(); return; }   // nada mudou: não refaz a animação
+      state.textoAtual = txt;
+      aplicar(txt, 'github');
+    }catch(e){
+      $('quando').textContent = state.totes.length ? antes + ' · sem conexão agora' : 'não consegui carregar os dados';
+    }
   }
-  $('btn').onclick=carregar;
+
+  $('btnRecarregar').onclick = () => { if(state.origem === 'manual'){ state.origem=''; state.textoAtual=null; } carregar(); };
+  setInterval(carregar, ATUALIZAR_A_CADA_MIN * 60 * 1000);
+
+  /* ---------- colagem manual (reserva) ---------- */
+  const painel = $('painelColar');
+  $('btnAbrirColar').onclick = () => { painel.classList.remove('hidden'); $('txtColar').focus(); };
+  $('btnFecharColar').onclick = () => painel.classList.add('hidden');
+  $('btnLimparColar').onclick = () => { $('txtColar').value=''; $('feedback').textContent=''; $('txtColar').focus(); };
+  $('btnAtualizarDash').onclick = () => {
+    const r = parsePastedBatch($('txtColar').value);
+    if(r.totes.length){
+      state.etdFilter = 'todos'; fecharGaveta();
+      aplicar($('txtColar').value, 'manual');
+      $('feedback').textContent = `Dashboard atualizado com ${r.totes.length} totes.`;
+      painel.classList.add('hidden');
+    } else {
+      $('feedback').textContent = 'Não encontrei totes nesse texto.';
+    }
+  };
+
+  window.parsePastedBatch = parsePastedBatch;   // útil para testes no console
   carregar();
-  setInterval(carregar,3*60*1000);
 })();
 </script>
 </body>
