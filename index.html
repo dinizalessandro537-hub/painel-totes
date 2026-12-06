@@ -4,176 +4,202 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Dashboard WMS BRSC02 - Rastreamento de Unidades</title>
+<title>Visão geral · Totes BRSC02</title>
 <style>
   :root{
-    --amarelo:#FFE600; --fundo:#16181c; --card:#1e2127; --card2:#0e1013; --borda:rgba(255,255,255,.09);
-    --texto:#e8eaed; --apagado:#9aa1ab; --fraco:#6b727c;
-    --azul:#9ecbff; --azul2:#5b9bf0; --vermelho:#ff6b6b; --laranja:#ffb547; --verde:#4cd18a;
+    --fundo:#0c0e11; --card:#15181d; --card2:#1b1f25; --borda:#252a32; --borda2:#323843;
+    --texto:#eef0f3; --apagado:#9199a5; --fraco:#5f6772;
+    --azul:#3b82f6; --azul2:#60a5fa; --vermelho:#ef4444; --laranja:#f59e0b; --verde:#22c55e; --amarelo:#facc15; --roxo:#a855f7;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--fundo);color:var(--texto);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}
+  html,body{background:var(--fundo)}
+  body{margin:0;color:var(--texto);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}
   button{font:inherit;cursor:pointer}
-
-  /* Cabeçalho amarelo */
-  header{background:var(--amarelo);color:#2d3277;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-  .marca{display:flex;flex-direction:column;flex:1;min-width:220px}
-  .marca b{font-size:17px;color:#1d1d1d}
-  .marca span{font-size:12px;color:#4a4a4a}
-  #quando{font-size:12px;color:#333;background:rgba(0,0,0,.06);padding:5px 10px;border-radius:999px;display:flex;align-items:center;gap:7px;transition:background .3s,color .3s}
-  #quando .ponto{width:8px;height:8px;border-radius:50%;background:#1e9e5a;box-shadow:0 0 0 0 rgba(30,158,90,.6);animation:pulso 2s infinite}
-  #quando.apagado{background:#e5484d;color:#fff}
-  #quando.apagado .ponto{background:#fff;animation:none}
-  #quando.offline .ponto{background:#999;animation:none}
-  #quando.novo{animation:flashChip 1.2s ease}
-  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(30,158,90,.55)}70%{box-shadow:0 0 0 8px rgba(30,158,90,0)}100%{box-shadow:0 0 0 0 rgba(30,158,90,0)}}
-  @keyframes flashChip{0%,100%{transform:scale(1)}30%{transform:scale(1.08);background:#1e9e5a;color:#fff}}
-
-  /* aviso de painel apagado */
-  #avisoApagado{display:none;border-radius:16px;padding:18px 20px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(229,72,77,.08));border:1px solid rgba(229,72,77,.6);color:#ffd7d8;align-items:center;gap:16px}
-  #avisoApagado.ativo{display:flex;animation:entraAviso .6s cubic-bezier(.2,.9,.3,1.3)}
-  #avisoApagado .ic{width:42px;height:42px;border-radius:12px;background:#e5484d;display:grid;place-items:center;font-size:22px;color:#fff;flex:none;animation:pulsoVermelho 2s infinite}
-  #avisoApagado b{display:block;font-size:16px;color:#fff}
-  #avisoApagado span{font-size:13px}
-  @keyframes entraAviso{0%{opacity:0;transform:translateY(-10px) scale(.97)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}100%{opacity:1;transform:none}}
-  @keyframes pulsoVermelho{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}50%{box-shadow:0 0 0 10px rgba(229,72,77,0)}}
-
-  /* entradas animadas */
-  .entra{animation:sobe .55s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .kpi,.card{transition:transform .2s ease,border-color .2s ease}
-  .kpi:hover{transform:translateY(-3px);border-color:rgba(158,203,255,.35)}
-  .kpi.mudou .v{animation:mudouNum .7s ease}
-  @keyframes mudouNum{30%{transform:scale(1.12)}}
-  .chip{transition:background .2s,transform .15s}
-  .chip:active{transform:scale(.94)}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  .hbtn{border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;background:rgba(0,0,0,.08);color:#1d1d1d}
-  .hbtn:hover{background:rgba(0,0,0,.14)}
   .hidden{display:none!important}
 
-  main{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
-  .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px}
+  /* topo */
+  .topo{display:flex;align-items:center;gap:14px;padding:22px 28px 6px;flex-wrap:wrap;max-width:1500px;margin:0 auto}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--amarelo);color:#1a1a1a;display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:-.02em;flex:none}
+  .topo h1{margin:0;font-size:22px;font-weight:700;flex:1;min-width:240px}
+  .topo h1 span{color:var(--apagado);font-weight:500}
+  .topo h1 small{display:block;font-size:12px;color:var(--fraco);font-weight:500;margin-top:2px}
+  #quando{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--apagado);background:var(--card);border:1px solid var(--borda);padding:7px 12px;border-radius:999px}
+  #quando .ponto{width:8px;height:8px;border-radius:50%;background:var(--verde);animation:pulso 2s infinite}
+  #quando.offline .ponto{background:var(--fraco);animation:none}
+  #quando.novo{animation:flashChip 1.2s ease}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  @keyframes flashChip{30%{border-color:var(--verde);color:var(--texto);transform:scale(1.05)}}
+  .btn{border:1px solid var(--borda2);background:var(--card2);color:var(--texto);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;transition:background .2s,transform .15s}
+  .btn:hover{background:#252a32}
+  .btn:active{transform:scale(.95)}
 
-  .btn{border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);color:var(--texto)}
-  .btn:hover{background:rgba(255,255,255,.12)}
+  main{max-width:1500px;margin:0 auto;padding:16px 28px 40px;display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px 20px;min-width:0}
+  .card h3{margin:0;font-size:16px;font-weight:600}
+  .card .sub{font-size:12px;color:var(--fraco);margin-top:3px}
 
   /* KPIs */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-  .kpi{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px 16px}
-  .kpi small{color:var(--apagado);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-  .kpi .v{font-size:30px;font-weight:700;margin-top:4px;line-height:1.1}
-  .kpi .s{font-size:12px;color:var(--apagado);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .kpi.alerta .v{color:var(--vermelho)}
-  .kpi.aviso .v{color:var(--laranja)}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kpi{position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+  .kpi:hover{transform:translateY(-3px);border-color:var(--borda2)}
+  .kpi .v{font-size:36px;font-weight:700;margin-top:10px;line-height:1;letter-spacing:-.02em}
+  .kpi .s{font-size:12px;color:var(--apagado);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .s b{font-weight:600}
+  .kpi.mudou .v{animation:mudouNum .7s ease}
+  @keyframes mudouNum{30%{transform:scale(1.08)}}
+  .kpi svg.spark{position:absolute;right:14px;top:46px;width:44%;height:50px;opacity:.95}
+  .kpi .s{position:relative}
+  .kpi.atraso .v{color:var(--vermelho)}
+  .kpi.acum .v{color:var(--laranja)}
+  .verde{color:var(--verde)} .vermelho{color:var(--vermelho)}
 
-  /* Filtros ETD */
-  .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .filtros>span{font-size:12px;color:var(--apagado);margin-right:4px}
-  .chip{border:1px solid var(--borda);background:rgba(255,255,255,.04);color:var(--texto);border-radius:999px;padding:6px 12px;font-size:12px}
-  .chip:hover{background:rgba(255,255,255,.09)}
-  .chip.ativo{background:var(--azul);color:#101216;border-color:var(--azul);font-weight:600}
-  .chip i{font-style:normal;opacity:.7;margin-left:4px}
-  .chip.atrasado{border-color:rgba(255,107,107,.5)}
+  /* linha principal */
+  .linha{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:stretch}
+  @media(max-width:1200px){.linha{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .linha .grafico{grid-column:1/-1}}
+  @media(max-width:760px){.linha{grid-template-columns:1fr} .barra{grid-template-columns:118px 1fr 30px;gap:8px} .topo,main{padding-left:14px;padding-right:14px} .kpi .v{font-size:30px}}
+  .linha .card{display:flex;flex-direction:column;height:600px}
+  .rolar{overflow:auto;flex:1;min-height:0;margin:0 -8px;padding:0 8px}
+  .rolar::-webkit-scrollbar{width:8px}
+  .rolar::-webkit-scrollbar-thumb{background:#2a3038;border-radius:6px}
 
-  /* Gráfico */
-  .grid2{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:16px}
-  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
-  .titulo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px}
-  .titulo h3{margin:0;font-size:15px}
-  .titulo span{font-size:12px;color:var(--apagado)}
-  .legenda{display:flex;gap:14px;font-size:11px;color:var(--apagado);margin-bottom:10px;flex-wrap:wrap}
+  /* filtros */
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+  .chip{border:1px solid var(--borda2);background:transparent;color:var(--apagado);border-radius:8px;padding:5px 10px;font-size:12px;transition:all .2s}
+  .chip:hover{color:var(--texto);background:var(--card2)}
+  .chip.ativo{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .chip i{font-style:normal;opacity:.7;margin-left:5px}
+  .chip.atrasado:not(.ativo){border-color:rgba(239,68,68,.45)}
+  .chip:active{transform:scale(.94)}
+  .legenda{display:flex;gap:14px;font-size:11px;color:var(--apagado);margin-bottom:8px;flex-wrap:wrap}
   .legenda b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .barra{display:grid;grid-template-columns:190px 1fr 46px;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;cursor:pointer}
-  .barra:hover{background:rgba(255,255,255,.05)}
-  .barra.sel{background:rgba(158,203,255,.12)}
-  .barra .nome{font-family:Consolas,monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .barra .trilho{height:20px;background:rgba(255,255,255,.04);border-radius:6px;overflow:hidden}
-  .barra .encher{height:100%;width:0;display:flex;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-  .barra{animation:sobe .45s ease both}
-  .seg-atr{animation:brilho 2.4s ease-in-out infinite}
-  @keyframes brilho{50%{filter:brightness(1.25)}}
-  .barra .encher div{height:100%}
-  .seg-atr{background:var(--vermelho)} .seg-crit{background:var(--laranja)} .seg-ok{background:var(--azul2)}
+
+  /* barras */
+  .barra{display:grid;grid-template-columns:170px 1fr 40px;align-items:center;gap:12px;padding:6px 8px;border-radius:10px;cursor:pointer;animation:sobe .45s ease both}
+  .barra:hover{background:var(--card2)}
+  .barra.sel{background:rgba(59,130,246,.14)}
+  .barra .nome{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px;color:#c9ced6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra .trilho{height:22px;background:#1d2128;border-radius:7px;overflow:hidden}
+  .barra .encher{height:100%;width:0;display:flex;border-radius:7px;overflow:hidden;transition:width .8s cubic-bezier(.2,.8,.2,1)}
   .barra .qtd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-  .vazio{color:var(--fraco);font-size:13px;padding:30px 0;text-align:center}
+  .seg-atr{background:var(--vermelho);animation:brilho 2.4s ease-in-out infinite}
+  .seg-crit{background:var(--laranja)}
+  .seg-ok{background:var(--azul)}
+  @keyframes brilho{50%{filter:brightness(1.25)}}
+  .vazio{color:var(--fraco);font-size:13px;padding:40px 0;text-align:center}
 
-  /* Lista aging */
-  .lista{display:flex;flex-direction:column;gap:6px}
-  .item{animation:deslizar .45s ease both;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03)}
-  .item .id{font-family:Consolas,monospace;font-size:12px}
-  .item .ag{font-weight:700;text-align:right}
-  .item .det{font-size:11px;color:var(--apagado);grid-column:1/3}
-  .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:6px}
-  .tag.atr{background:rgba(255,107,107,.18);color:var(--vermelho)}
-  .tag.crit{background:rgba(255,181,71,.18);color:var(--laranja)}
-  .tag.ok{background:rgba(76,209,138,.15);color:var(--verde)}
+  /* aging */
+  .item{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:10px 6px;border-bottom:1px solid #1e2228;animation:deslizar .45s ease both}
+  .item:last-child{border-bottom:none}
+  .item .bola{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .bola.atr{background:rgba(239,68,68,.15);color:var(--vermelho)}
+  .bola.crit{background:rgba(245,158,11,.15);color:var(--laranja)}
+  .bola.ok{background:rgba(59,130,246,.15);color:var(--azul2)}
+  .item .id{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px}
+  .item .ag{font-weight:700;text-align:right;grid-row:1/3;grid-column:3}
+  .item .det{font-size:11px;color:var(--apagado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px}
+  .tag.atr{background:rgba(239,68,68,.15);color:var(--vermelho)}
+  .tag.crit{background:rgba(245,158,11,.15);color:var(--laranja)}
+  .tag.ok{background:rgba(34,197,94,.12);color:var(--verde)}
 
-  @keyframes deslizar{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  /* mural */
+  .mural .rolar{display:flex;flex-direction:column;gap:2px;padding-top:6px}
+  .msg{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 4px;animation:sobe .4s ease both}
+  .msg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;position:relative}
+  .msg .av svg{width:16px;height:16px}
+  .msg .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:4px;background:var(--verde);border:2px solid var(--card)}
+  .msg .cab{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--fraco)}
+  .msg .cab b{color:var(--texto);font-weight:600}
+  .msg .txt{font-size:13px;line-height:1.45;color:#d7dbe1;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+  .compor{border-top:1px solid var(--borda);margin:10px -20px -18px;padding:14px 20px 18px;display:flex;flex-direction:column;gap:10px}
+  .compor textarea{width:100%;height:74px;resize:none;background:#0f1216;border:1px solid var(--borda2);border-radius:12px;color:var(--texto);padding:10px 12px;font:inherit;font-size:13px;outline:none;transition:border-color .2s}
+  .compor textarea:focus{border-color:var(--azul)}
+  .compor .rod{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .compor .cont{font-size:11px;color:var(--fraco)}
+  .enviar{background:var(--azul);border:none;color:#fff;border-radius:10px;padding:10px 22px;font-weight:600;transition:filter .2s,transform .15s}
+  .enviar:hover{filter:brightness(1.1)}
+  .enviar:active{transform:scale(.95)}
+  .enviar:disabled{opacity:.55;cursor:default}
+  #muralInfo{font-size:11px;color:var(--fraco)}
+  #muralInfo.erro{color:var(--vermelho)}
+
+  /* drill-down */
+  #fundoGaveta{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+  #fundoGaveta.aberto{opacity:1;pointer-events:auto}
+  #gaveta{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--card);border-left:1px solid var(--borda);transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:10}
+  #gaveta.aberto{transform:none}
+  #gaveta .gtopo{padding:18px 20px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:10px}
+  #gaveta h3{margin:0;font-family:"JetBrains Mono",Consolas,monospace;font-size:16px}
+  #gaveta .gtopo p{margin:4px 0 0;font-size:12px;color:var(--apagado)}
+  #gaveta .corpo{overflow:auto;padding:8px 12px 20px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--fraco);font-weight:600;padding:9px 6px;border-bottom:1px solid var(--borda);position:sticky;top:0;background:var(--card)}
+  td{padding:8px 6px;border-bottom:1px solid #1e2228}
+  td.mono{font-family:"JetBrains Mono",Consolas,monospace}
+  td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   tbody tr{animation:sobe .35s ease both}
 
-  /* Drill-down */
-  #fundoGaveta{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
-  #fundoGaveta.aberto{opacity:1;pointer-events:auto}
-  #gaveta{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#1a1d22;border-left:1px solid var(--borda);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:10}
-  #gaveta.aberto{transform:none}
-  #gaveta .topo{padding:16px 18px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:10px}
-  #gaveta h3{margin:0;font-family:Consolas,monospace;font-size:16px}
-  #gaveta .topo p{margin:4px 0 0;font-size:12px;color:var(--apagado)}
-  #gaveta .corpo{overflow:auto;padding:8px 10px 20px}
-  table{width:100%;border-collapse:collapse;font-size:12px}
-  th{text-align:left;color:var(--apagado);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--borda);position:sticky;top:0;background:#1a1d22}
-  td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top}
-  td.mono{font-family:Consolas,monospace}
-  td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  /* animações gerais */
+  .entra{animation:sobe .55s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes sobe{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes deslizar{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="marca">
-    <b>Rastreamento de Unidades · Totes</b>
-    <span>BRSC02 · Cad Floripa</span>
-  </div>
+<div class="topo">
+  <div class="logo">BR02</div>
+  <h1>Visão geral: <span id="hoje"></span><small>Rastreamento de unidades · BRSC02 Cad Floripa</small></h1>
   <span id="quando"><i class="ponto"></i><span id="quandoTxt">carregando…</span></span>
-  <button class="hbtn hidden" id="btnLimparFiltro">Limpar Filtro</button>
-  <button class="hbtn" id="btnRecarregar">Atualizar</button>
-</header>
+  <button class="btn hidden" id="btnLimparFiltro">Limpar filtro</button>
+  <button class="btn" id="btnRecarregar">Atualizar</button>
+</div>
 
 <main>
-  <section id="avisoApagado">
-    <div class="ic">🗑</div>
-    <div><b id="avisoTitulo">Painel apagado</b><span>Os dados foram apagados pela página de Notas. Assim que um novo lote for enviado, ele aparece aqui sozinho.</span></div>
-  </section>
   <section class="kpis">
-    <div class="kpi"><small>Totes carregados</small><div class="v" id="kTotal">—</div><div class="s" id="kTotalS">&nbsp;</div></div>
-    <div class="kpi aviso"><small>Maior acúmulo</small><div class="v" id="kAcum">—</div><div class="s" id="kAcumS">&nbsp;</div></div>
-    <div class="kpi"><small>Maior aging</small><div class="v" id="kAging">—</div><div class="s" id="kAgingS">&nbsp;</div></div>
-    <div class="kpi alerta"><small>Em atraso / críticos</small><div class="v" id="kAtr">—</div><div class="s" id="kAtrS">&nbsp;</div></div>
+    <div class="card kpi"><h3>Totes carregados</h3><div class="v" id="kTotal">—</div><div class="s" id="kTotalS">&nbsp;</div>
+      <svg class="spark" id="spark" viewBox="0 0 200 64" preserveAspectRatio="none"></svg></div>
+    <div class="card kpi acum"><h3>Maior acúmulo</h3><div class="v" id="kAcum">—</div><div class="s" id="kAcumS">&nbsp;</div></div>
+    <div class="card kpi"><h3>Maior aging</h3><div class="v" id="kAging">—</div><div class="s" id="kAgingS">&nbsp;</div></div>
+    <div class="card kpi atraso"><h3>Em atraso / críticos</h3><div class="v" id="kAtr">—</div><div class="s" id="kAtrS">&nbsp;</div></div>
   </section>
 
-  <section class="card filtros" id="filtros"><span>ETD</span></section>
-
-  <section class="grid2">
-    <div class="card">
-      <div class="titulo"><h3>Totes por localização</h3><span id="graficoInfo">clique numa barra para ver os totes</span></div>
+  <section class="linha">
+    <div class="card grafico">
+      <h3>Totes por localização</h3>
+      <div class="sub" id="graficoInfo">Clique numa barra para ver os totes</div>
+      <div class="filtros" id="filtros"></div>
       <div class="legenda">
-        <span><b class="seg-atr"></b>Em atraso</span>
+        <span><b class="seg-atr" style="animation:none"></b>Em atraso</span>
         <span><b class="seg-crit"></b>Crítico (SLA ≤ 2h)</span>
         <span><b class="seg-ok"></b>No prazo</span>
       </div>
-      <div id="grafico"><div class="vazio">Aguardando dados…</div></div>
+      <div class="rolar" id="grafico"><div class="vazio">Aguardando dados…</div></div>
     </div>
+
     <div class="card">
-      <div class="titulo"><h3>Maior aging</h3><span>top 10</span></div>
-      <div class="lista" id="topAging"><div class="vazio">—</div></div>
+      <h3>Maior aging</h3>
+      <div class="sub">Top 10 · do mais antigo para o mais recente</div>
+      <div class="rolar" id="topAging" style="margin-top:10px"><div class="vazio">—</div></div>
+    </div>
+
+    <div class="card mural">
+      <h3>Mural da equipe</h3>
+      <div class="sub">Qualquer pessoa pode escrever · as mensagens somem sozinhas depois de 12h</div>
+      <div class="rolar" id="mural"><div class="vazio">Carregando mensagens…</div></div>
+      <div class="compor">
+        <textarea id="msgTxt" maxlength="280" placeholder="Escreva uma mensagem para a equipe…"></textarea>
+        <div class="rod"><span id="muralInfo"><span class="cont" id="msgCont">0/280</span></span><button class="enviar" id="msgEnviar">Enviar</button></div>
+      </div>
     </div>
   </section>
 </main>
 
 <div id="fundoGaveta"></div>
 <aside id="gaveta" aria-hidden="true">
-  <div class="topo">
+  <div class="gtopo">
     <div><h3 id="gTitulo">—</h3><p id="gSub"></p></div>
     <button class="btn" id="btnFecharGaveta">Fechar</button>
   </div>
@@ -184,15 +210,18 @@
     </table>
   </div>
 </aside>
-
 <script>
 (function(){
-  /* ===== Fonte dos dados (enviados pela página Notas) ===== */
-  const FONTE = { usuario:'dinizalessandro537-hub', repo:'painel-totes', branch:'main', arquivo:'dados.txt' };
+  /* ===== Fontes ===== */
+  const FONTE = { usuario:'dinizalessandro537-hub', repo:'painel-totes', branch:'main', arquivo:'dados.txt', limpeza:'mural-limpo.txt' };
+  const MURAL = { topico:'brsc02-mural-wc6fa8rsovqa', horas:12, max:280 };
+  const VERIFICAR_A_CADA_SEG = 20;
   const CRITICO_MIN = 120;   // SLA restante ≤ 2h = crítico
 
   const $ = id => document.getElementById(id);
-  const state = { totes:[], etdFilter:'todos', selectedLocal:'', origem:'', enviadoEm:null, apagadoEm:null, textoAtual:null, repetidos:0 };
+  const state = { totes:[], etdFilter:'todos', selectedLocal:'', enviadoEm:null, apagadoEm:null, textoAtual:null, repetidos:0 };
+
+  { const d = new Date(); $('hoje').textContent = `${String(d.getDate()).padStart(2,'0')} ${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')} ${d.getFullYear()}`; }
 
   /* ---------- leitura do texto do WMS ---------- */
   const RE_ETD = /(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})/;
@@ -291,41 +320,8 @@
     ((b.aging ?? -1) - (a.aging ?? -1)) ||
     (b.status.atrasoMin - a.status.atrasoMin) ||
     ((a.etd.data?.getTime() ?? Infinity) - (b.etd.data?.getTime() ?? Infinity));
+  const filtrados = () => state.etdFilter === 'todos' ? state.totes : state.totes.filter(t => t.etd.chave === state.etdFilter);
 
-  function filtrados(){
-    return state.etdFilter === 'todos' ? state.totes : state.totes.filter(t => t.etd.chave === state.etdFilter);
-  }
-
-  /* ---------- desenho ---------- */
-  function renderDashboard(){
-    const lista = filtrados();
-    const reais = lista.filter(t => !t.resumo);
-
-    // KPIs
-    contar($('kTotal'), lista.length);
-    $('kTotalS').textContent = state.etdFilter === 'todos' ? `${fmt(contarLocais(lista))} localizações` + (state.repetidos > 0 ? ` · ${fmt(state.repetidos)} repetidos ignorados` : '') : `ETD ${rotuloEtd(state.etdFilter)}`;
-
-    const grupos = agrupar(lista);
-    if(grupos.length){ contar($('kAcum'), grupos[0].total); $('kAcumS').textContent = grupos[0].local; }
-    else { $('kAcum').dataset.alvo=''; $('kAcum').textContent = '—'; $('kAcumS').innerHTML = '&nbsp;'; }
-
-    const maisVelho = reais.filter(t => t.aging != null).sort(ordemUrgencia)[0];
-    if(maisVelho){ contar($('kAging'), maisVelho.aging, fmtAging); $('kAgingS').textContent = `${maisVelho.id} · ${maisVelho.local}`; }
-    else { $('kAging').dataset.alvo=''; $('kAging').textContent = '—'; $('kAgingS').innerHTML = '&nbsp;'; }
-
-    const atr = reais.filter(t => t.status.tipo === 'atr').length;
-    const crit = reais.filter(t => t.status.tipo === 'crit').length;
-    contar($('kAtr'), atr + crit);
-    $('kAtrS').textContent = `${fmt(atr)} em atraso · ${fmt(crit)} críticos (SLA ≤ 2h)`;
-
-    renderFiltros();
-    renderGrafico(grupos);
-    renderTopAging(reais);
-    $('btnLimparFiltro').classList.toggle('hidden', state.etdFilter === 'todos' && !state.selectedLocal);
-    if(state.selectedLocal) abrirGaveta(state.selectedLocal, false);
-  }
-
-  // número sobe até o valor (efeito de contagem)
   function contar(el, alvo, formato){
     formato = formato || (n => fmt(Math.round(n)));
     const card = el.closest('.kpi');
@@ -343,10 +339,40 @@
     };
     el._raf = requestAnimationFrame(passo);
   }
+  function traco(el){ el.dataset.alvo=''; el.textContent='—'; }
 
-  function contarLocais(l){ return new Set(l.map(t => t.local)).size; }
+  /* ---------- desenho ---------- */
+  function renderDashboard(){
+    const lista = filtrados();
+    const reais = lista.filter(t => !t.resumo);
+
+    contar($('kTotal'), lista.length);
+    $('kTotalS').innerHTML = state.etdFilter === 'todos'
+      ? `${fmt(new Set(lista.map(t=>t.local)).size)} localizações` + (state.repetidos > 0 ? ` · ${fmt(state.repetidos)} repetidos ignorados` : '')
+      : `ETD ${esc(rotuloEtd(state.etdFilter))}`;
+
+    const grupos = agrupar(lista);
+    if(grupos.length){ contar($('kAcum'), grupos[0].total); $('kAcumS').textContent = grupos[0].local; }
+    else { traco($('kAcum')); $('kAcumS').innerHTML = '&nbsp;'; }
+
+    const maisVelho = reais.filter(t => t.aging != null).sort(ordemUrgencia)[0];
+    if(maisVelho){ contar($('kAging'), maisVelho.aging, fmtAging); $('kAgingS').textContent = `${maisVelho.id} · ${maisVelho.local}`; }
+    else { traco($('kAging')); $('kAgingS').innerHTML = '&nbsp;'; }
+
+    const atr = reais.filter(t => t.status.tipo === 'atr').length;
+    const crit = reais.filter(t => t.status.tipo === 'crit').length;
+    contar($('kAtr'), atr + crit);
+    $('kAtrS').innerHTML = `<b class="vermelho">${fmt(atr)}</b> em atraso · <b style="color:var(--laranja)">${fmt(crit)}</b> críticos (SLA ≤ 2h)`;
+
+    renderFiltros();
+    renderSpark();
+    renderGrafico(grupos);
+    renderTopAging(reais);
+    $('btnLimparFiltro').classList.toggle('hidden', state.etdFilter === 'todos' && !state.selectedLocal);
+    if(state.selectedLocal) abrirGaveta(state.selectedLocal);
+  }
+
   function rotuloEtd(chave){ const t = state.totes.find(x => x.etd.chave === chave); return t ? t.etd.rotulo : chave; }
-
   function agrupar(lista){
     const m = new Map();
     for(const t of lista){
@@ -356,23 +382,39 @@
     }
     return [...m.values()].sort((a,b) => b.total - a.total || b.atr - a.atr || a.local.localeCompare(b.local));
   }
-
-  function renderFiltros(){
-    const box = $('filtros');
+  function etdsOrdenados(){
     const m = new Map();
     for(const t of state.totes){
       let e = m.get(t.etd.chave);
       if(!e){ e = { chave:t.etd.chave, rotulo:t.etd.rotulo, data:t.etd.data, n:0, atr:0 }; m.set(t.etd.chave, e); }
       e.n++; if(t.status.tipo === 'atr') e.atr++;
     }
-    const etds = [...m.values()].sort((a,b) => (a.data?.getTime() ?? Infinity) - (b.data?.getTime() ?? Infinity));
-    if(state.etdFilter !== 'todos' && !m.has(state.etdFilter)) state.etdFilter = 'todos';
-    let html = '<span>ETD</span>';
-    html += `<button class="chip ${state.etdFilter==='todos'?'ativo':''}" data-etd="todos">Todos<i>${fmt(state.totes.length)}</i></button>`;
+    return [...m.values()].sort((a,b) => (a.data?.getTime() ?? Infinity) - (b.data?.getTime() ?? Infinity));
+  }
+
+  // linha suave com totes por ETD, no cartão "Totes carregados"
+  function renderSpark(){
+    const svg = $('spark'), e = etdsOrdenados();
+    if(e.length < 2){ svg.innerHTML = ''; return; }
+    const max = Math.max(...e.map(x => x.n)), W = 200, H = 64, pad = 6;
+    const pts = e.map((x,i) => [i/(e.length-1)*W, H - pad - (x.n/max)*(H - pad*2 - 8)]);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for(let i=1;i<pts.length;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2; d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+    const len = 600;
+    svg.innerHTML = `<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".35"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+      <path d="${d} L${W},${H} L0,${H} Z" fill="url(#gs)" style="animation:sobe .8s ease both"/>
+      <path d="${d}" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}">
+        <animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="1.1s" fill="freeze"/></path>`;
+  }
+
+  function renderFiltros(){
+    const etds = etdsOrdenados();
+    if(state.etdFilter !== 'todos' && !etds.some(e => e.chave === state.etdFilter)) state.etdFilter = 'todos';
+    let html = `<button class="chip ${state.etdFilter==='todos'?'ativo':''}" data-etd="todos">Todos ETD<i>${fmt(state.totes.length)}</i></button>`;
     for(const e of etds){
       html += `<button class="chip ${e.atr?'atrasado':''} ${state.etdFilter===e.chave?'ativo':''}" data-etd="${esc(e.chave)}" title="${e.atr} em atraso">${esc(e.rotulo)}<i>${fmt(e.n)}</i></button>`;
     }
-    box.innerHTML = html;
+    $('filtros').innerHTML = html;
   }
   $('filtros').addEventListener('click', e => {
     const b = e.target.closest('[data-etd]'); if(!b) return;
@@ -381,14 +423,13 @@
 
   function renderGrafico(grupos){
     const box = $('grafico');
-    if(!grupos.length){ box.innerHTML = '<div class="vazio">Nenhum tote neste filtro.</div>'; return; }
+    if(!grupos.length){ box.innerHTML = '<div class="vazio">Nenhum tote no momento.</div>'; return; }
     const max = grupos[0].total;
     box.innerHTML = grupos.map((g,i) => {
-      const pct = g.total / max * 100;
       const ok = g.total - g.atr - g.crit;
       return `<div class="barra ${state.selectedLocal===g.local?'sel':''}" style="animation-delay:${Math.min(i,20)*35}ms" data-local="${esc(g.local)}" title="${esc(g.local)}: ${g.total} totes (${g.atr} atraso, ${g.crit} críticos)">
         <span class="nome">${esc(g.local)}</span>
-        <div class="trilho"><div class="encher" data-w="${pct}">
+        <div class="trilho"><div class="encher" data-w="${g.total / max * 100}">
           ${g.atr?`<div class="seg-atr" style="flex:${g.atr}"></div>`:''}${g.crit?`<div class="seg-crit" style="flex:${g.crit}"></div>`:''}${ok?`<div class="seg-ok" style="flex:${ok}"></div>`:''}
         </div></div>
         <span class="qtd">${fmt(g.total)}</span></div>`;
@@ -398,21 +439,21 @@
     }));
   }
   $('grafico').addEventListener('click', e => {
-    const b = e.target.closest('[data-local]'); if(!b) return;
-    abrirGaveta(b.dataset.local, true);
+    const b = e.target.closest('[data-local]'); if(b) abrirGaveta(b.dataset.local);
   });
 
   function renderTopAging(reais){
     const top = reais.filter(t => t.aging != null).sort(ordemUrgencia).slice(0,10);
     $('topAging').innerHTML = top.length ? top.map((t,i) => `
       <div class="item" style="animation-delay:${i*45}ms">
+        <span class="bola ${t.status.tipo}">${i+1}</span>
         <span class="id">${esc(t.id)}</span><span class="ag">${fmtAging(t.aging)}</span>
         <span class="det">${esc(t.local)} · ETD ${esc(t.etd.rotulo)} ${tagStatus(t.status)}</span>
       </div>`).join('') : '<div class="vazio">—</div>';
   }
 
   /* ---------- drill-down ---------- */
-  function abrirGaveta(local, animar){
+  function abrirGaveta(local){
     state.selectedLocal = local;
     const itens = filtrados().filter(t => t.local === local);
     const reais = itens.filter(t => !t.resumo).sort(ordemUrgencia);
@@ -420,9 +461,9 @@
     const atr = reais.filter(t => t.status.tipo === 'atr').length;
     $('gTitulo').textContent = local;
     $('gSub').textContent = `${fmt(itens.length)} totes` + (state.etdFilter!=='todos' ? ` · ETD ${rotuloEtd(state.etdFilter)}` : '') + ` · ${atr} em atraso · do mais antigo para o mais recente`;
-    $('gLinhas').innerHTML = reais.map((t,i) => `
+    $('gLinhas').innerHTML = (reais.map((t,i) => `
       <tr style="animation-delay:${Math.min(i,25)*25}ms"><td class="mono">${esc(t.id)}</td><td class="num">${fmtAging(t.aging)}</td><td>${esc(t.etd.rotulo)}</td><td>${tagStatus(t.status)}</td></tr>`).join('')
-      + (soResumo ? `<tr><td colspan="4" style="color:var(--apagado)">+ ${fmt(soResumo)} totes vindos de resumo (sem detalhe)</td></tr>` : '')
+      + (soResumo ? `<tr><td colspan="4" style="color:var(--apagado)">+ ${fmt(soResumo)} totes vindos de resumo (sem detalhe)</td></tr>` : ''))
       || '<tr><td colspan="4" class="vazio">Sem totes.</td></tr>';
     $('gaveta').classList.add('aberto'); $('fundoGaveta').classList.add('aberto');
     $('gaveta').setAttribute('aria-hidden','false');
@@ -441,48 +482,18 @@
   document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharGaveta(); });
   $('btnLimparFiltro').onclick = () => { state.etdFilter = 'todos'; fecharGaveta(); renderDashboard(); };
 
-  /* ---------- carregar dados enviados pelas Notas (ao vivo) ---------- */
-  const VERIFICAR_A_CADA_SEG = 20;   // checa se chegou lote novo
-  let etag = null, limiteAte = 0;
-
-  function mostrarApagado(d){
-    $('avisoApagado').classList.add('ativo');
-    $('avisoTitulo').textContent = `Painel apagado às ${hora(d)} · ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`;
-  }
-  function aplicar(texto){
-    const r = parsePastedBatch(texto);
-    state.totes = r.totes;
-    state.enviadoEm = r.enviadoEm;
-    state.apagadoEm = r.apagadoEm;
-    state.repetidos = r.repetidos;
-    fecharGaveta();
-    if(r.apagadoEm && !r.totes.length){ mostrarApagado(r.apagadoEm); state.etdFilter = 'todos'; }
-    else $('avisoApagado').classList.remove('ativo');
-    renderDashboard();
-    atualizarCarimbo(true);
-  }
-  function atualizarCarimbo(novo){
-    const chip = $('quando');
-    chip.classList.remove('offline');
-    chip.classList.toggle('apagado', !!(state.apagadoEm && !state.totes.length));
-    let t;
-    if(state.apagadoEm && !state.totes.length) t = `apagado às ${hora(state.apagadoEm)}`;
-    else if(state.enviadoEm) t = `ao vivo · atualizado às ${hora(state.enviadoEm)}`;
-    else t = state.totes.length ? 'ao vivo' : 'nenhum envio ainda';
-    $('quandoTxt').textContent = t;
-    if(novo){ chip.classList.remove('novo'); void chip.offsetWidth; chip.classList.add('novo'); }
-  }
-
+  /* ---------- leitura de arquivos do GitHub (ETag: 304 não gasta o limite) ---------- */
+  const etags = {}; let limiteAte = 0;
   const SEM_MUDANCA = Symbol('sem mudança');
-  async function baixar(){
-    const { usuario, repo, branch, arquivo } = FONTE;
+  async function baixarArquivo(arquivo){
+    const { usuario, repo, branch } = FONTE;
     if(Date.now() > limiteAte){
       try{
         const h = { Accept:'application/vnd.github.raw' };
-        if(etag) h['If-None-Match'] = etag;          // resposta 304 = nada mudou (não gasta o limite do GitHub)
+        if(etags[arquivo]) h['If-None-Match'] = etags[arquivo];
         const r = await fetch(`https://api.github.com/repos/${usuario}/${repo}/contents/${arquivo}?ref=${branch}`, { headers:h, cache:'no-store' });
         if(r.status === 304) return SEM_MUDANCA;
-        if(r.ok){ etag = r.headers.get('ETag'); return await r.text(); }
+        if(r.ok){ etags[arquivo] = r.headers.get('ETag'); return await r.text(); }
         if(r.status === 404) return null;
         if(r.status === 403 || r.status === 429){
           const reset = +r.headers.get('X-RateLimit-Reset');
@@ -496,14 +507,30 @@
     return await r2.text();
   }
 
+  /* ---------- dados dos totes (ao vivo) ---------- */
+  function aplicar(texto){
+    const r = parsePastedBatch(texto);
+    state.totes = r.totes; state.enviadoEm = r.enviadoEm; state.apagadoEm = r.apagadoEm; state.repetidos = r.repetidos;
+    fecharGaveta();
+    renderDashboard();
+    atualizarCarimbo(true);
+  }
+  function atualizarCarimbo(novo){
+    const chip = $('quando');
+    chip.classList.remove('offline');
+    let t;
+    if(!state.totes.length) t = state.apagadoEm ? 'ao vivo · aguardando novo lote' : 'ao vivo · nenhum envio ainda';
+    else t = state.enviadoEm ? `ao vivo · atualizado às ${hora(state.enviadoEm)}` : 'ao vivo';
+    $('quandoTxt').textContent = t;
+    if(novo){ chip.classList.remove('novo'); void chip.offsetWidth; chip.classList.add('novo'); }
+  }
   let carregando = false;
   async function carregar(){
     if(carregando) return; carregando = true;
     try{
-      const txt = await baixar();
-      if(txt === SEM_MUDANCA){ atualizarCarimbo(false); return; }
-      if(txt === null){ state.totes = []; state.textoAtual = null; renderDashboard(); $('quandoTxt').textContent = 'nenhum envio ainda'; return; }
-      if(txt === state.textoAtual){ atualizarCarimbo(false); return; }   // nada mudou: não refaz a animação
+      const txt = await baixarArquivo(FONTE.arquivo);
+      if(txt === SEM_MUDANCA || txt === state.textoAtual){ atualizarCarimbo(false); return; }
+      if(txt === null){ state.totes = []; state.textoAtual = null; renderDashboard(); atualizarCarimbo(false); return; }
       state.textoAtual = txt;
       aplicar(txt);
     }catch(e){
@@ -512,15 +539,110 @@
     }finally{ carregando = false; }
   }
 
-  $('btnRecarregar').onclick = () => carregar();
+  /* ---------- mural da equipe (ntfy.sh, sem login) ---------- */
+  const msgs = new Map();           // id -> {id,time,message}
+  let limpoDesde = 0;               // segundos (epoch): mensagens antes disso ficam ocultas (apagadas pelas Notas)
+  let muralPrimeiro = true, ultimoEnvio = 0;
+  const icone = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  const cores = ['#3b82f6','#a855f7','#22c55e','#f59e0b','#ec4899','#14b8a6','#ef4444','#6366f1'];
+  function corDe(id){ let h=0; for(const c of id) h=(h*31+c.charCodeAt(0))>>>0; return cores[h%cores.length]; }
+  function haQuanto(seg){
+    const s = Math.max(0, Date.now()/1000 - seg);
+    if(s < 60) return 'agora';
+    if(s < 3600) return `há ${Math.floor(s/60)} min`;
+    return `há ${Math.floor(s/3600)} h`;
+  }
+  function renderMural(){
+    const box = $('mural');
+    const lim = Math.max(limpoDesde, Date.now()/1000 - MURAL.horas*3600);
+    const lista = [...msgs.values()].filter(m => m.time > lim).sort((a,b) => a.time - b.time);
+    const noFim = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    if(!lista.length){ box.innerHTML = '<div class="vazio">Nenhuma mensagem ainda.<br>Seja o primeiro a escrever.</div>'; return; }
+    const jaTinha = new Set([...box.querySelectorAll('.msg')].map(e => e.dataset.id));
+    box.innerHTML = lista.map(m => {
+      const cor = corDe(m.id);
+      return `<div class="msg" data-id="${esc(m.id)}" style="${jaTinha.has(m.id)?'animation:none':''}">
+        <span class="av" style="background:${cor}22;color:${cor}">${icone}</span>
+        <div><div class="cab"><b>Equipe</b><span title="${new Date(m.time*1000).toLocaleString('pt-BR')}">${haQuanto(m.time)}</span></div>
+        <div class="txt">${esc(m.message)}</div></div></div>`;
+    }).join('');
+    if(noFim || muralPrimeiro){ box.scrollTop = box.scrollHeight; muralPrimeiro = false; }
+  }
+  function receber(m){
+    if(!m || m.event !== 'message' || !m.message || msgs.has(m.id)) return false;
+    msgs.set(m.id, { id:m.id, time:m.time, message:String(m.message).slice(0, MURAL.max) });
+    return true;
+  }
+  // tempo real (SSE); se a rede bloquear, cai para consulta a cada 20s
+  let fonteSSE = null, falhasSSE = 0, pollTimer = null;
+  function conectarMural(){
+    try{
+      fonteSSE = new EventSource(`https://ntfy.sh/${MURAL.topico}/sse?since=${MURAL.horas}h`);
+      fonteSSE.onmessage = ev => { try{ if(receber(JSON.parse(ev.data))) agendarRender(); }catch(e){} };
+      fonteSSE.onopen = () => { falhasSSE = 0; if(!msgs.size) renderMural(); };
+      fonteSSE.onerror = () => { if(++falhasSSE >= 3){ fonteSSE.close(); fonteSSE = null; iniciarPoll(); } };
+    }catch(e){ iniciarPoll(); }
+  }
+  let renderPend = null;
+  function agendarRender(){ clearTimeout(renderPend); renderPend = setTimeout(renderMural, 60); }
+  async function pollMural(){
+    try{
+      const r = await fetch(`https://ntfy.sh/${MURAL.topico}/json?poll=1&since=${MURAL.horas}h`, { cache:'no-store' });
+      if(!r.ok) throw 0;
+      let novo = false;
+      for(const l of (await r.text()).split('\n')) if(l.trim()){ try{ if(receber(JSON.parse(l))) novo = true; }catch(e){} }
+      if(novo || muralPrimeiro) renderMural();
+      $('muralInfo').classList.remove('erro');
+    }catch(e){ if(muralPrimeiro) $('mural').innerHTML = '<div class="vazio">Não consegui carregar o mural nesta rede.</div>'; }
+  }
+  function iniciarPoll(){ if(pollTimer) return; pollMural(); pollTimer = setInterval(() => { if(!document.hidden) pollMural(); }, 20000); }
+
+  async function verificarLimpeza(){
+    try{
+      const t = await baixarArquivo(FONTE.limpeza);
+      if(t === SEM_MUDANCA || t === null) return;
+      const m = t.match(/##MURAL_LIMPO_EM=(\S+)/);
+      const d = m ? Date.parse(m[1]) : NaN;
+      if(!isNaN(d) && d/1000 !== limpoDesde){ limpoDesde = d/1000; renderMural(); }
+    }catch(e){}
+  }
+
+  const msgTxt = $('msgTxt'), msgEnviar = $('msgEnviar');
+  function infoMural(txt, erro){ const i = $('muralInfo'); i.className = erro ? 'erro' : ''; i.innerHTML = txt; }
+  function contador(){ infoMural(`<span class="cont">${msgTxt.value.length}/${MURAL.max}</span>`); }
+  msgTxt.addEventListener('input', contador);
+  msgTxt.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); enviarMsg(); } });
+  msgEnviar.onclick = enviarMsg;
+  async function enviarMsg(){
+    const texto = msgTxt.value.trim().slice(0, MURAL.max);
+    if(!texto) return;
+    if(Date.now() - ultimoEnvio < 4000){ infoMural('Espere alguns segundos…', true); return; }
+    msgEnviar.disabled = true;
+    try{
+      const r = await fetch(`https://ntfy.sh/${MURAL.topico}`, { method:'POST', body:texto });
+      if(!r.ok) throw new Error();
+      const m = await r.json();
+      ultimoEnvio = Date.now();
+      msgTxt.value = ''; contador();
+      if(receber(m)){ renderMural(); }
+      const box = $('mural'); box.scrollTop = box.scrollHeight;
+    }catch(e){ infoMural('Não consegui enviar. Tente de novo.', true); }
+    finally{ msgEnviar.disabled = false; msgTxt.focus(); }
+  }
+
+  /* ---------- ciclo ---------- */
+  $('btnRecarregar').onclick = () => { carregar(); verificarLimpeza(); if(pollTimer) pollMural(); };
   setInterval(() => { if(!document.hidden) carregar(); }, VERIFICAR_A_CADA_SEG * 1000);
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) carregar(); });
+  setInterval(() => { if(!document.hidden) verificarLimpeza(); }, 60 * 1000);
+  setInterval(() => { if(msgs.size) renderMural(); }, 60 * 1000);   // atualiza "há X min" e tira as vencidas
+  document.addEventListener('visibilitychange', () => { if(!document.hidden){ carregar(); verificarLimpeza(); } });
 
-  // entrada da página
-  document.querySelectorAll('.kpi, main > .card, .grid2 > .card').forEach((el,i) => { el.classList.add('entra'); el.style.animationDelay = (i*70) + 'ms'; });
+  document.querySelectorAll('.kpi, .linha > .card').forEach((el,i) => { el.classList.add('entra'); el.style.animationDelay = (i*70) + 'ms'; });
 
-  window.parsePastedBatch = parsePastedBatch;   // útil para testes no console
+  window.parsePastedBatch = parsePastedBatch;
   carregar();
+  verificarLimpeza();
+  conectarMural();
 })();
 </script>
 </body>
