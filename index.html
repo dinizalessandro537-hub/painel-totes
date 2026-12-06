@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de totes</title>
+<style>
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#EDEDED;color:#333}
+  header{background:#FFE600;padding:12px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  header h1{font-size:18px;margin:0;flex:1}
+  #quando{font-size:13px;color:#555}
+  button{border:1px solid rgba(0,0,0,.25);background:transparent;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+  main{max-width:1100px;margin:20px auto;padding:0 16px}
+  .card{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.12);padding:16px;margin-bottom:16px}
+  .kpi{font-size:32px;font-weight:600}
+  pre{font-size:12px;overflow:auto;max-height:60vh;margin:0;background:#fafafa;padding:12px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel de totes</h1>
+  <span id="quando">carregando…</span>
+  <button id="btn">Atualizar</button>
+</header>
+<main>
+  <div class="card"><div class="kpi" id="linhas">—</div><div>linhas recebidas no último envio</div></div>
+  <div class="card"><b>Prévia dos dados</b> <small>(versão provisória — o painel completo entra aqui)</small><pre id="previa"></pre></div>
+</main>
+<script>
+(function(){
+  const USUARIO='dinizalessandro537-hub', REPO='painel-totes', BRANCH='main', ARQUIVO='dados.txt';
+  const $=id=>document.getElementById(id);
+
+  async function baixar(){
+    try{ // API: sem cache
+      const r=await fetch(`https://api.github.com/repos/${USUARIO}/${REPO}/contents/${ARQUIVO}?ref=${BRANCH}&t=${Date.now()}`,
+        {headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});
+      if(r.ok) return await r.text();
+      if(r.status===404) return null;
+    }catch(e){}
+    const r2=await fetch(`https://raw.githubusercontent.com/${USUARIO}/${REPO}/${BRANCH}/${ARQUIVO}?t=${Date.now()}`,{cache:'no-store'});
+    if(r2.status===404) return null;
+    if(!r2.ok) throw new Error('HTTP '+r2.status);
+    return await r2.text();
+  }
+
+  async function carregar(){
+    $('quando').textContent='atualizando…';
+    try{
+      const txt=await baixar();
+      if(txt===null){$('quando').textContent='nenhum envio ainda';$('linhas').textContent='0';return}
+      let linhas=txt.replace(/\r\n?/g,'\n').split('\n');
+      let enviado=null;
+      if(linhas[0].startsWith('##ENVIADO_EM=')){enviado=new Date(linhas.shift().slice(13))}
+      linhas=linhas.filter(l=>l.trim());
+      $('linhas').textContent=linhas.length.toLocaleString('pt-BR');
+      $('previa').textContent=linhas.slice(0,50).join('\n')+(linhas.length>50?'\n…':'');
+      $('quando').textContent=enviado?'atualizado às '+enviado.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'atualizado';
+    }catch(e){$('quando').textContent='erro ao carregar ('+e.message+')'}
+  }
+  $('btn').onclick=carregar;
+  carregar();
+  setInterval(carregar,3*60*1000);
+})();
+</script>
+</body>
+</html>
